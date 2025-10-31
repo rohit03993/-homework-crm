@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class NotificationController extends Controller
+{
+    public function index()
+    {
+        $user = Auth::user();
+        $notifications = $user->notifications()->with('homework.schoolClass', 'homework.subject')->latest()->paginate(15);
+        
+        return view('notifications.index', compact('notifications'));
+    }
+
+    public function markAsRead($id)
+    {
+        $notification = Auth::user()->notifications()->findOrFail($id);
+        $notification->update(['is_read' => true]);
+        
+        return redirect()->back()->with('success', 'Notification marked as read');
+    }
+
+    public function markAllAsRead()
+    {
+        Auth::user()->notifications()->update(['is_read' => true]);
+        
+        return redirect()->back()->with('success', 'All notifications marked as read');
+    }
+}
